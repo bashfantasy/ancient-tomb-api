@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Area {
+  areaId     String   @map("area_id") @db.VarChar(4)
+  areaNo     Int      @map("area_no") @db.SmallInt
+  ancestor   String   @default("") @db.VarChar(60)
+  descendant String   @default("") @db.VarChar(60)
+  bill       Int      @default(0)
+  phone      String   @default("") @db.VarChar(60)
+  remark     String   @default("") @db.VarChar(120)
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@id([areaId, areaNo])
+  @@index([descendant])
+  @@map("areas")
+}

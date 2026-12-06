@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ancient-tomb-api
+  namespace: nestjs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ancient-tomb-api
+  template:
+    metadata:
+      labels:
+        app: ancient-tomb-api
+    spec:
+      containers:
+        - name: ancient-tomb-api
+          image: ghcr.io/bashfantasy/ancient-tomb-api:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3000"
+            - name: CORS_ORIGINS
+              value: "https://ancient-tomb.netlify.app"
+            - name: PUBLIC_WEB_ORIGIN
+              value: "https://ancient-tomb.netlify.app"
+            - name: CRAFTMYPDF_TEMPLATE_ID
+              value: "d8777b23aec43972"
+            - name: CRAFTMYPDF_TEMPLATE_VERSION
+              value: "8"
+          envFrom:
+            - secretRef:
+                name: ancient-tomb-api-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
