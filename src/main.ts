@@ -32,15 +32,17 @@ async function bootstrap() {
     }),
   );
 
-  const config = new DocumentBuilder()
-    .setTitle('Ancient-Tomb API v2')
-    .setDescription('Ancient-Tomb (古墓派) v2 Backend on LifeOps k3s')
-    .setVersion('2.0.0')
-    .addBearerAuth()
-    .build();
+  if (process.env['NODE_ENV'] !== 'production') {
+    const config = new DocumentBuilder()
+      .setTitle('Ancient-Tomb API v2')
+      .setDescription('Ancient-Tomb (古墓派) v2 Backend on LifeOps k3s')
+      .setVersion('2.0.0')
+      .addBearerAuth()
+      .build();
 
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, documentFactory);
+    const documentFactory = () => SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('docs', app, documentFactory);
+  }
 
   await app.listen(process.env['PORT'] ?? 3000);
 }
